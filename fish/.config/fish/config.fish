@@ -1,4 +1,3 @@
-set -g FZF_CTRL_T_COMMAND "command find -L \$dir -type f 2> /dev/null | sed '1d; s#^\./##'"
 set -g fish_greeting
 set -gx EDITOR nvim
 set -gx LANG en_IN.UTF-8
@@ -59,5 +58,9 @@ if status is-interactive
     end
     if command -q zoxide
         zoxide init fish --cmd cd | source
+    end
+    if command -q fzf
+        set -g FZF_CTRL_T_COMMAND 'command find -L "$dir" -type f 2>/dev/null | sed "s#^\./##"'
+        fzf --fish | source
     end
 end

@@ -184,7 +184,7 @@ return {
   --
   -- -- add any tools you want to have installed below
   -- {
-  --   "williamboman/mason.nvim",
+  --   "mason-org/mason.nvim",
   --   enabled = false,
   --   -- opts = {
   --   --   ensure_installed = {
@@ -195,7 +195,7 @@ return {
   --   --   },
   --   -- },
   -- },
-  -- { "williamboman/mason-lspconfig.nvim",
+  -- { "mason-org/mason-lspconfig.nvim",
   --   enabled = false 
   -- },
   --

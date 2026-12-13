@@ -1,6 +1,8 @@
 # Comments and blank lines are allowed.
 
 qalc\.history
+qalculate-gtk\.history
+^/\.local/share/qalculate/(btc\.json|eurofxref-daily\.xml|rates\.json)$
 
 RCS
 .+,v

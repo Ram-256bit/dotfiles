@@ -4,8 +4,9 @@ __pycache__/
 # *.py[cod]
 # *$py.class
 
-# for qalc history
+# Qalculate history
 qalc.history
+/qalc/.config/qalculate/qalculate-gtk.history
 
 # Qalculate exchange-rate caches
 /qalc/.local/share/qalculate/btc.json

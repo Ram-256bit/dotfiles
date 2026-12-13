@@ -4,7 +4,11 @@
 # GitHub: https://github.com/sejjy/mechabar
 
 # Rofi config
-config="$HOME/.config/rofi/wifi-menu.rasi"
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+config="$config_home/rofi/wifi-menu.rasi"
+if [[ ! -r "$config" ]]; then
+  config="$config_home/waybar/rofi/wifi-menu.rasi"
+fi
 
 options=$(
   echo "Manual Entry"
@@ -19,7 +23,17 @@ override_disabled="mainbox { children: [ listview ]; } listview { lines: 1; padd
 
 # Prompt for password
 get_password() {
-  rofi -dmenu -password -config "${config}" -theme-str "${override_password}" -p " " || pkill -x rofi
+  rofi -dmenu -password -config "${config}" -theme-str "${override_password}" -p " "
+}
+
+connect_wifi() {
+  local ssid="$1" password="$2"
+  if [[ -n "$password" ]]; then
+    # Let NetworkManager read the secret through stdin instead of process arguments.
+    printf '%s\n' "$password" | nmcli --ask device wifi connect "$ssid" >/dev/null
+  else
+    nmcli device wifi connect "$ssid" >/dev/null
+  fi
 }
 
 while true; do
@@ -77,32 +91,21 @@ while true; do
     fi
 
     # Prompt for Wi-Fi password
-    wifi_password=$(get_password)
+    wifi_password=$(get_password) || exit 0
 
-    if [ -z "$wifi_password" ]; then
-      # Without password
-      if nmcli device wifi connect "$manual_ssid" | grep -q "successfully"; then
-        notify-send "Connected to \"$manual_ssid\"." -i "package-installed-outdated"
-        exit
-      else
-        notify-send "Failed to connect to \"$manual_ssid\"." -i "package-broken"
-      fi
+    if connect_wifi "$manual_ssid" "$wifi_password"; then
+      notify-send "Connected to \"$manual_ssid\"." -i "package-installed-outdated"
+      exit
     else
-      # With password
-      if nmcli device wifi connect "$manual_ssid" password "$wifi_password" | grep -q "successfully"; then
-        notify-send "Connected to \"$manual_ssid\"." -i "package-installed-outdated"
-        exit
-      else
-        notify-send "Failed to connect to \"$manual_ssid\"." -i "package-broken"
-      fi
+      notify-send "Failed to connect to \"$manual_ssid\"." -i "package-broken"
     fi
     ;;
   *)
     # Get saved connections
-    saved_connections=$(nmcli -g NAME connection)
+    saved_connections=$(nmcli --escape no -g NAME connection)
 
-    if echo "$saved_connections" | grep -qw "$selected_ssid"; then
-      if nmcli connection up id "$selected_ssid" | grep -q "successfully"; then
+    if grep -Fxq -- "$selected_ssid" <<<"$saved_connections"; then
+      if nmcli connection up id "$selected_ssid" >/dev/null; then
         notify-send "Connected to \"$selected_ssid\"." -i "package-installed-outdated"
         exit
       else
@@ -110,11 +113,12 @@ while true; do
       fi
     else
       # Handle secure network connection
+      wifi_password=
       if [[ "$selected_option" =~ ^"󰤪" ]]; then
-        wifi_password=$(get_password)
+        wifi_password=$(get_password) || exit 0
       fi
 
-      if nmcli device wifi connect "$selected_ssid" password "$wifi_password" | grep -q "successfully"; then
+      if connect_wifi "$selected_ssid" "$wifi_password"; then
         notify-send "Connected to \"$selected_ssid\"." -i "package-installed-outdated"
         exit
       else

@@ -1,6 +1,3 @@
-if status is-interactive
-    # Commands to run in interactive sessions can go here
-end
 set -g FZF_CTRL_T_COMMAND "command find -L \$dir -type f 2> /dev/null | sed '1d; s#^\./##'"
 set -g fish_greeting
 set -gx EDITOR nvim
@@ -56,5 +53,11 @@ function yy
     /run/current-system/sw/bin/rm -f -- "$tmp" #--NixOS-specific--#
 end
 
-starship init fish | source
-zoxide init fish --cmd cd | source
+if status is-interactive
+    if command -q starship
+        starship init fish | source
+    end
+    if command -q zoxide
+        zoxide init fish --cmd cd | source
+    end
+end

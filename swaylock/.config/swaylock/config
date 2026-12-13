@@ -13,5 +13,3 @@ separator-color=#4c566a
 layout-text-color=#eceff4
 line-wrong-color=#d08770
 show-failed-attempts
-fade-in 3
-grace 30

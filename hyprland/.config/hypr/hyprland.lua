@@ -51,6 +51,7 @@ hl.gesture({
 
 -- Keybindings
 local mainMod = "SUPER"
+local wallpaperCommand = [[swaybg -i "$HOME/Documents/998 wallpapers/wall2.jpeg"]]
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
 hl.bind(mainMod .. " + code:36", hl.dsp.exec_cmd("ghostty"))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
@@ -125,7 +126,9 @@ hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("pypr toggle chatgpt"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 hl.bind("code:232", hl.dsp.exec_cmd("brightnessctl -c backlight set 5%-"), { repeating = true })
 hl.bind("code:233", hl.dsp.exec_cmd("brightnessctl -c backlight set +5%"), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("killall -9 wpaperd && wpaperd"))
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(
+    [[pkill -TERM -u "$(id -u)" -x 'swaybg|[.]swaybg-wrapped'; exec ]] .. wallpaperCommand
+))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("kill $(pgrep waybar) ; waybar"))
 -- Screenshots: all outputs, selected area, focused window, focused output.
 hl.bind("Print", hl.dsp.exec_cmd("grimblast save screen && notify-send Screenshot captured"))
@@ -257,7 +260,7 @@ hl.config({
 hl.on("hyprland.start", function()
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("clipse -listen")
-    hl.exec_cmd("swaybg -i \"/home/ram/Documents/998 wallpapers/wall2.jpeg\"")
+    hl.exec_cmd(wallpaperCommand)
     hl.exec_cmd("waybar")
     hl.exec_cmd("swaync")
     hl.exec_cmd("systemctl --user start hyprpolkitagent")

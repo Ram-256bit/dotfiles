@@ -7,3 +7,8 @@ __pycache__/
 # for qalc history
 qalc.history
 
+# Qalculate exchange-rate caches
+/qalc/.local/share/qalculate/btc.json
+/qalc/.local/share/qalculate/eurofxref-daily.xml
+/qalc/.local/share/qalculate/rates.json
+

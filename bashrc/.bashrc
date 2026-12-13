@@ -2,14 +2,13 @@
 # ~/.bashrc
 #
 
-# # If not running interactively, don't do anything
-# [[ $- != *i* ]] && return
-
-
+# Keep the editor available to non-interactive shells.
+export VISUAL=nvim
+export EDITOR=nvim
+[[ $- != *i* ]] && return
 
 ###########################################################################
 ## Inspired by https://github.com/ChrisTitusTech/mybash
-iatest=$(expr index "$-" i)
 
 # Enable bash programmable completion features in interactive shells
 if [ -f /usr/share/bash-completion/bash_completion ]; then
@@ -19,15 +18,15 @@ elif [ -f /etc/bash_completion ]; then
 fi
 
 # Disable the bell
-if [[ $iatest -gt 0 ]]; then bind "set bell-style visible"; fi
+bind "set bell-style visible"
 
 
 # Ignore case on auto-completion
 # Note: bind used instead of sticking these in .inputrc
-if [[ $iatest -gt 0 ]]; then bind "set completion-ignore-case on"; fi
+bind "set completion-ignore-case on"
 
 # Show auto-completion list automatically, without double tab
-if [[ $iatest -gt 0 ]]; then bind "set show-all-if-ambiguous On"; fi
+bind "set show-all-if-ambiguous On"
 
 # Alias cat to bat
 alias cat='bat'
@@ -56,33 +55,13 @@ alias f="find . | grep "
 # [[ ${BLE_VERSION-} ]] && ble-attach
 # #########################################################################
 
-# This is needed for ranger to open files using neovim editor
-export VISUAL=nvim;
-export EDITOR=nvim;
-
-
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
 PS1='[\u@\h \W]\$ '
 
 
-# If not running interactively, don't do anything
-[[ $- != *i* ]] && return
-
-# Load starship prompt if starship is installed
-if  [ -x /usr/bin/starship ]; then
-    __main() {
-        local major="${BASH_VERSINFO[0]}"
-        local minor="${BASH_VERSINFO[1]}"
-
-        if ((major > 4)) || { ((major == 4)) && ((minor >= 1)); }; then
-            source <("/usr/bin/starship" init bash --print-full-init)
-        else
-            source /dev/stdin <<<"$("/usr/bin/starship" init bash --print-full-init)"
-        fi
-    }
-    __main
-    unset -f __main
+if command -v starship >/dev/null; then
+    eval "$(starship init bash)"
 fi
 # Advanced command-not-found hook
 # source /usr/share/doc/find-the-command/ftc.bash
@@ -265,12 +244,16 @@ which_term(){
 # Created by `pipx` on 2024-02-03 19:32:41
 export PATH="$PATH:/home/ram/.local/bin"
 
-#zoxide
-eval "$(zoxide init bash --cmd 'cd')"
-alias cdi='__zoxide_zi'
+# zoxide
+if command -v zoxide >/dev/null; then
+    eval "$(zoxide init bash --cmd cd)"
+    alias cdi='__zoxide_zi'
+fi
 
 # Set up fzf key bindings and fuzzy completion
-eval "$(fzf --bash)"
+if command -v fzf >/dev/null; then
+    eval "$(fzf --bash)"
+fi
 
 # eval "$(atuin init bash)"
 # [[ -f ~/.bash-preexec.sh ]] && source ~/.bash-preexec.sh

@@ -51,19 +51,17 @@ class = "ghostty-dropterm-qalc"
 # class = "alacritty-dropterm-qalc"
 size = "30% 60%"
 
-# [scratchpads.obsidian]
-# animation = "fromRight"
-# # command = "obsidian"
-# command = "flatpak run md.obsidian.Obsidian"
-# class = "obsidian"
-# size = "30% 60%"
-# # process_tracking = false
-# lazy = false
-#
+[scratchpads.obsidian]
+animation = "fromRight"
+command = "obsidian"
+class = "md.obsidian.Obsidian"
+size = "30% 60%"
+lazy = true
+
 [scratchpads.volume]
 animation = "fromRight"
 command = "pavucontrol"
-class = "pavucontrol"
+class = "org.pulseaudio.pavucontrol"
 lazy = true
 size = "40% 90%"
 unfocus = "hide"

@@ -8,14 +8,10 @@ plugins = [
   "expose",
   "fetch_client_menu",
   # "shift_monitors",
-  "workspaces_follow_focus",
 ]
 
 # [monitors.placement]
 # "Acer".top_center_of = "Sony"
-#
-# [workspaces_follow_focus]
-# max_workspaces = 9
 #
 # [expose]
 # include_special = false

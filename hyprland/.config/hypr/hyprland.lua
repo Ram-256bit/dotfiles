@@ -1,8 +1,9 @@
 -- Hyprland configuration
 
 -- Monitors
+local dell = "Dell Inc. DELL SE2225HM 7X6DWH4"
 hl.monitor({
-    output = "desc:Dell Inc. DELL SE2225HM 7X6DWH4",
+    output = "desc:" .. dell,
     mode = "1920x1080@100",
     position = "1920x0",
     scale = 1,
@@ -50,6 +51,48 @@ end)
 updatePanel()
 -- Check for charger changes and external display hot-plug without spawning processes.
 hl.timer(updatePanel, { timeout = 3000, type = "repeat" })
+
+-- Bind both groups to the remaining display when undocked or using a closed lid.
+local function assignWorkspaces()
+    local laptop, external
+    for _, monitor in ipairs(hl.get_monitors()) do
+        if monitor.name == "eDP-1" then
+            laptop = monitor.name
+        elseif not external or monitor.description == dell then
+            external = monitor.name
+        end
+    end
+    if not laptop and not external then return end
+
+    local primary = laptop or external
+    local secondary = external or laptop
+    for id = 1, 10 do
+        local target = id <= 5 and primary or secondary
+        hl.workspace_rule({
+            workspace = tostring(id),
+            monitor = target,
+            persistent = false,
+            default = id == 1 or (id == 6 and primary ~= secondary),
+        })
+    end
+
+    -- Existing workspaces may have migrated while a monitor was disconnected.
+    for _, ws in ipairs(hl.get_workspaces()) do
+        if ws.id and ws.id >= 1 and ws.id <= 10 and ws.monitor then
+            local target = ws.id <= 5 and primary or secondary
+            if ws.monitor.name ~= target then
+                hl.dispatch(hl.dsp.workspace.move({ workspace = ws.id, monitor = target }))
+            end
+        end
+    end
+end
+
+local function scheduleWorkspaces()
+    hl.timer(assignWorkspaces, { timeout = 250, type = "oneshot" })
+end
+hl.on("monitor.added", scheduleWorkspaces)
+hl.on("monitor.removed", scheduleWorkspaces)
+scheduleWorkspaces()
 
 -- Animation presets (disabled globally below)
 hl.curve("myBezier", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
@@ -145,10 +188,14 @@ for workspace = 1, 10 do
     hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = workspace }))
 end
 
-hl.bind(mainMod .. " + N", hl.dsp.focus({ workspace = "e-1" }))
-hl.bind(mainMod .. " + M", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mainMod .. " + N", hl.dsp.focus({ workspace = "m-1" }))
+hl.bind(mainMod .. " + M", hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "m-1" }))
+hl.bind(mainMod .. " + comma", hl.dsp.focus({ monitor = "l" }))
+hl.bind(mainMod .. " + period", hl.dsp.focus({ monitor = "r" }))
+hl.bind(mainMod .. " + SHIFT + comma", hl.dsp.window.move({ monitor = "l" }))
+hl.bind(mainMod .. " + SHIFT + period", hl.dsp.window.move({ monitor = "r" }))
 
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag())
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize())

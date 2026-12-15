@@ -120,6 +120,10 @@ tooltip label {
   padding: 0 2px;
   transition: none;
 }
+#workspaces button.urgent {
+  color: @crust;
+  background: @red;
+}
 #workspaces button:hover {
   color: @hover-fg;
   background: @hover-bg;

@@ -1,12 +1,55 @@
 -- Hyprland configuration
 
--- Monitor
+-- Monitors
 hl.monitor({
-    output = "eDP-1",
-    mode = "1920x1080@60",
-    position = "0x0",
-    scale = "1.00",
+    output = "desc:Dell Inc. DELL SE2225HM 7X6DWH4",
+    mode = "1920x1080@100",
+    position = "1920x0",
+    scale = 1,
 })
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+
+local function readLine(path)
+    local file = io.open(path, "r")
+    if not file then return nil end
+    local line = file:read("*l")
+    file:close()
+    return line
+end
+
+local lidClosed = (readLine("/proc/acpi/button/lid/LID0/state") or ""):match("closed") ~= nil
+local lastPanelMode
+local function updatePanel()
+    local onAC = readLine("/sys/class/power_supply/ADP1/online") == "1"
+    local mode = onAC and "1920x1080@144" or "1920x1080@60"
+    if lidClosed then
+        for _, monitor in ipairs(hl.get_monitors()) do
+            if monitor.name ~= "eDP-1" then
+                mode = "off"
+                break
+            end
+        end
+    end
+    if mode == lastPanelMode then return end
+    if mode == "off" then
+        hl.monitor({ output = "eDP-1", disabled = true })
+    else
+        hl.monitor({ output = "eDP-1", mode = mode, position = "0x0", scale = 1 })
+    end
+    lastPanelMode = mode
+end
+
+hl.bind("switch:on:Lid Switch", function()
+    lidClosed = true
+    updatePanel()
+end)
+hl.bind("switch:off:Lid Switch", function()
+    lidClosed = false
+    updatePanel()
+end)
+updatePanel()
+-- Check for charger changes and external display hot-plug without spawning processes.
+hl.timer(updatePanel, { timeout = 3000, type = "repeat" })
 
 -- Animation presets (disabled globally below)
 hl.curve("myBezier", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
